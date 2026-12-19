@@ -32,6 +32,7 @@ svg { display: block; width: 17px; height: 17px; stroke-width: 1.6; flex: none; 
 .shell { width: min(1168px, calc(100% - 104px)); margin-inline: auto; }
 .site-header { border-bottom: 1px solid #30261f; }
 .header-inner { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.header-actions { display: flex; align-items: center; gap: 19px; }
 .wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: var(--display); font-size: 27px; letter-spacing: -.025em; white-space: nowrap; }
 .brand-icon {
   display: grid;
@@ -266,7 +267,10 @@ dialog::backdrop { background: #0d0907bd; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dialog-heading h2 { font-size: 38px; }
 .dialog-heading button { min-width: 35px; min-height: 35px; }
-dialog ul { padding-left: 19px; margin: 18px 0 0; color: var(--secondary); font-size: 14px; line-height: 1.5; }
+dialog :is(ul, ol) { padding-left: 19px; margin: 18px 0 0; color: var(--secondary); font-size: 14px; line-height: 1.5; }
+dialog p { color: var(--secondary); font-size: 14px; line-height: 1.5; margin: 12px 0 0; }
+dialog .primary { margin-top: 15px; }
+dialog code { color: var(--accent-bright); }
 dialog li + li { margin-top: 11px; }
 dialog strong { color: var(--text); }
 .floating-body { min-width: 0; background: #251a15; }
@@ -314,6 +318,9 @@ dialog strong { color: var(--text); }
 
 @media (max-width: 460px) {
   .candle-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header-actions { gap: 5px; }
+  .header-actions .text-button { font-size: 12px; gap: 6px; }
+  .chrome-label, .help-trigger span { display: none; }
 }
 
 @media (max-width: 340px) {

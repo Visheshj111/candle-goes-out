@@ -1,4 +1,5 @@
 import { candleImage } from './candles.js';
+import { drawFlame } from './candle-flame.js';
 
 const width = 360;
 const height = 420;
@@ -9,28 +10,6 @@ const lighting = {
   paused: ['#68432d', 'brightness(.94) saturate(.96)'],
   complete: ['#362820', 'brightness(.63) saturate(.75)'],
 };
-
-function drawFlame(context, x, y, flicker) {
-  context.save();
-  context.translate(x, y);
-  context.rotate(flicker * 0.11);
-  context.scale(1 - flicker * 0.09, 1 + flicker * 0.08);
-
-  const flame = context.createRadialGradient(1, -9, 1, 1, -15, 26);
-  flame.addColorStop(0, '#fffce7');
-  flame.addColorStop(0.33, '#fff0bd');
-  flame.addColorStop(0.65, '#ffbf67');
-  flame.addColorStop(1, '#f07435');
-  context.fillStyle = flame;
-  context.shadowColor = '#ff9146';
-  context.shadowBlur = 23;
-  context.beginPath();
-  context.moveTo(0, 0);
-  context.bezierCurveTo(-15, 0, -10, -20, 4, -37);
-  context.bezierCurveTo(1, -24, 19, -9, 0, 0);
-  context.fill();
-  context.restore();
-}
 
 function drawCandle(context, image, { candle, phase, wax }, time) {
   const [glow, filter] = lighting[phase];

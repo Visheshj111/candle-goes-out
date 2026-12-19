@@ -3,13 +3,14 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import './style.css';
 import {
-  createIcons, CircleHelp, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play,
-  RotateCcw, Shuffle, Timer, Volume2, VolumeX, X,
+  createIcons, CircleHelp, Download, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play,
+  Puzzle, RotateCcw, Shuffle, Timer, Volume2, VolumeX, X,
 } from 'lucide';
 import { candles, candleImage, formatMysteryRange, mysteryMinutes } from './candles.js';
-import { formatTime, isTimedDuration, light, minute, minutesPerHour, phase, remaining, togglePause } from './timer.js';
+import { candleWax, formatTime, isTimedDuration, light, minute, minutesPerHour, phase, remaining, togglePause } from './timer.js';
 import { openCandleWindow } from './popout.js';
 import { prepareChime, ringChime } from './chime.js';
+import { fromExtension, fromPage, siteOrigin } from '../extension/protocol.js';
 
 const byId = (id) => document.getElementById(id);
 const app = byId('app');
@@ -63,6 +64,8 @@ let currentPhase = phase(session);
 let floatingCandle;
 let popoutOpening = false;
 let popoutScene;
+let extensionAvailable = false;
+let extensionShowing = false;
 
 function save() {
   const values = { candleId: candle.id, mode, minutes };
@@ -123,10 +126,7 @@ function updateArt(art, wax) {
 
 function renderClock(now = Date.now()) {
   const left = session ? remaining(session, now) : minutes * minute;
-  const spent = session ? session.total - left : 0;
-  const burn = mode === 'mystery' ? spent / (candle.range[1] * minute) : spent / (session?.total ?? 1);
-  const usedWax = currentPhase === 'complete' ? 0.31 : Math.min(1, burn) * 0.27;
-  const wax = candle.container ? 1 : 1 - usedWax;
+  const wax = candleWax(candle, mode, session, currentPhase, now);
   const clock = mode === 'timed' ? formatTime(left) : '— : —';
   if (stageClock.textContent !== clock) stageClock.textContent = clock;
   updateArt(candleArt, wax);
@@ -166,6 +166,7 @@ function render() {
   stageClock.setAttribute('aria-label', timed ? 'Time remaining' : 'Mystery time: countdown hidden');
   configureArt(candleArt);
   renderClock();
+  if (extensionShowing) sendExtension('sync');
 }
 
 function update() {
@@ -217,7 +218,7 @@ function setPopoutStatus(message = '') {
 }
 
 function syncPopoutButton() {
-  const isOpen = Boolean(floatingCandle);
+  const isOpen = Boolean(floatingCandle || extensionShowing);
   popout.setAttribute('aria-pressed', String(isOpen));
   popout.setAttribute('aria-label', isOpen ? 'Close candle pop-out' : 'Pop out candle');
   popout.title = isOpen ? 'Close candle pop-out' : 'Pop out candle';
@@ -229,6 +230,36 @@ function clearPopout(closed) {
   floatingCandle = null;
   syncPopoutButton();
   setPopoutStatus();
+}
+
+function sendExtension(action) {
+  if (location.origin !== siteOrigin) return;
+  window.postMessage({ source: fromPage, action, scene: { candleId: candle.id, mode, session } }, siteOrigin);
+}
+
+function updateExtension(event) {
+  if (event.source !== window || event.origin !== siteOrigin || event.data?.source !== fromExtension) return;
+  const { action, ownsOverlay, error } = event.data;
+  if (action === 'disconnected') {
+    extensionAvailable = false;
+    extensionShowing = false;
+    syncPopoutButton();
+    return;
+  }
+  if (action !== 'status') return;
+  extensionAvailable = true;
+  if (error) {
+    setPopoutStatus(error === 'site-access-required'
+      ? 'Open the Candle Goes Out toolbar menu and choose Allow candle overlay, then click Pop out again.'
+      : 'The candle overlay could not open. Refresh and try again.');
+    return;
+  }
+  const next = ownsOverlay === true;
+  if (extensionShowing !== next) setPopoutStatus();
+  const newlyShowing = next && !extensionShowing;
+  extensionShowing = next;
+  if (newlyShowing) sendExtension('sync');
+  syncPopoutButton();
 }
 
 activity.addEventListener('click', () => selectActivity(true));
@@ -299,6 +330,11 @@ popout.addEventListener('click', async () => {
     view.close();
     return;
   }
+  if (extensionAvailable) {
+    setPopoutStatus();
+    sendExtension(extensionShowing ? 'hide' : 'show');
+    return;
+  }
   popoutOpening = true;
   setPopoutStatus();
   try {
@@ -314,14 +350,25 @@ popout.addEventListener('click', async () => {
 });
 
 byId('help-trigger').addEventListener('click', () => help.showModal());
+byId('extension-trigger').addEventListener('click', () => byId('extension-dialog').showModal());
+const storeUrl = import.meta.env.VITE_CHROME_WEB_STORE_URL;
+if (storeUrl?.startsWith('https://chromewebstore.google.com/detail/')) {
+  const download = byId('extension-download');
+  download.href = storeUrl;
+  download.removeAttribute('download');
+  byId('extension-download-label').textContent = 'Get it on Chrome Web Store';
+  byId('extension-install-steps').hidden = true;
+}
 document.addEventListener('visibilitychange', update);
 window.addEventListener('pageshow', update);
 window.addEventListener('pagehide', () => floatingCandle?.close());
+window.addEventListener('message', updateExtension);
 
-createIcons({ icons: { CircleHelp, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play, RotateCcw, Shuffle, Timer, Volume2, VolumeX, X } });
+createIcons({ icons: { CircleHelp, Download, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play, Puzzle, RotateCcw, Shuffle, Timer, Volume2, VolumeX, X } });
 buildShelf();
 selectActivity(false);
 syncSound();
 fillCustomDuration();
 render();
+sendExtension('status');
 setInterval(update, 200);

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Candle Goes Out",
+  "version": "1.0.0",
+  "minimum_chrome_version": "102",
+  "description": "Float your Candle Goes Out focus candle over the webpages you use while you work.",
+  "homepage_url": "https://candle-goes-out.vercel.app/",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Candle Goes Out",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "permissions": ["scripting", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{
+    "matches": ["https://candle-goes-out.vercel.app/*"],
+    "js": ["bridge.js"],
+    "run_at": "document_start"
+  }]
+}

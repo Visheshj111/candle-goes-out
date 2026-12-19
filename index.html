@@ -15,9 +15,14 @@
           <span class="brand-icon"><i data-lucide="flame"></i></span>
           Candle Goes Out
         </a>
-        <button class="text-button help-trigger" id="help-trigger" type="button">
-          <i data-lucide="circle-help"></i> How it works
-        </button>
+        <div class="header-actions">
+          <button class="text-button" id="extension-trigger" type="button" aria-label="Chrome extension">
+            <i data-lucide="puzzle"></i><span><span class="chrome-label">Chrome </span>Extension</span>
+          </button>
+          <button class="text-button help-trigger" id="help-trigger" type="button" aria-label="How it works">
+            <i data-lucide="circle-help"></i><span>How it works</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -114,6 +119,19 @@
         <li>Click <strong>Light candle</strong> and focus until the flame goes out.</li>
         <li>Use <strong>Pop out</strong> to keep the candle above other tabs in supported browsers. If Chrome shows the site label, click the floating candle once and move your pointer away.</li>
       </ul>
+    </dialog>
+    <dialog id="extension-dialog" aria-labelledby="extension-title">
+      <div class="dialog-heading">
+        <h2 id="extension-title">Chrome extension</h2>
+        <form method="dialog"><button class="outline-button" type="submit" aria-label="Close extension setup" autofocus><i data-lucide="x"></i></button></form>
+      </div>
+      <p>Keep just the candle and flame visible over webpages as you switch tabs in desktop Chrome.</p>
+      <a class="primary" id="extension-download" href="/downloads/candle-goes-out-chrome.zip" download><i data-lucide="download"></i><span id="extension-download-label">Download extension ZIP</span></a>
+      <ol id="extension-install-steps">
+        <li>Unzip the download.</li>
+        <li>Open <code>chrome://extensions</code> in Chrome. Turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and select the extracted folder.</li>
+      </ol>
+      <p>Open the Candle Goes Out toolbar menu and choose <strong>Allow candle overlay</strong>. Refresh this page, then click <strong>Pop out</strong>.</p>
     </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -29,6 +29,14 @@ export function togglePause(session, now = Date.now()) {
   return session;
 }
 
+export function candleWax(candle, mode, session, currentPhase, now = Date.now()) {
+  if (!session || candle.container) return 1;
+  if (currentPhase === 'complete') return 0.69;
+  const spent = session.total - remaining(session, now);
+  const maxBurn = mode === 'mystery' ? candle.range[1] * minute : session.total;
+  return 1 - Math.min(1, spent / maxBurn) * 0.27;
+}
+
 export function formatTime(milliseconds) {
   const seconds = Math.ceil(milliseconds / 1000);
   const wholeMinutes = Math.floor(seconds / 60);
