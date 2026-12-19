@@ -62,6 +62,7 @@ let session = saved?.session ?? null;
 let currentPhase = phase(session);
 let floatingCandle;
 let popoutOpening = false;
+let popoutScene;
 
 function save() {
   const values = { candleId: candle.id, mode, minutes };
@@ -129,11 +130,8 @@ function renderClock(now = Date.now()) {
   const clock = mode === 'timed' ? formatTime(left) : '— : —';
   if (stageClock.textContent !== clock) stageClock.textContent = clock;
   updateArt(candleArt, wax);
-  if (floatingCandle) {
-    const art = floatingCandle.art;
-    updateArt(art, wax);
-    art.setAttribute('aria-label', `${candle.name} · ${byId('status').textContent}`);
-  }
+  popoutScene = { candle, phase: currentPhase, wax, label: `${candle.name} · ${byId('status').textContent}` };
+  floatingCandle?.render(popoutScene);
 }
 
 function render() {
@@ -167,7 +165,6 @@ function render() {
   byId('stage-type').textContent = timed ? 'Timed burn' : 'Mystery burn';
   stageClock.setAttribute('aria-label', timed ? 'Time remaining' : 'Mystery time: countdown hidden');
   configureArt(candleArt);
-  if (floatingCandle) configureArt(floatingCandle.art);
   renderClock();
 }
 
@@ -178,7 +175,7 @@ function update() {
   if (currentPhase !== previous) render();
   if (previous === 'running' && currentPhase === 'complete' && chime) ringChime();
   if (currentPhase === 'running') renderClock(now);
-  if (floatingCandle?.floating.closed) clearPopout(floatingCandle.floating);
+  if (floatingCandle?.closed) clearPopout(floatingCandle);
 }
 
 function reset() {
@@ -228,7 +225,7 @@ function syncPopoutButton() {
 }
 
 function clearPopout(closed) {
-  if (floatingCandle?.floating !== closed) return;
+  if (floatingCandle !== closed) return;
   floatingCandle = null;
   syncPopoutButton();
   setPopoutStatus();
@@ -296,16 +293,16 @@ sound.addEventListener('click', () => {
 
 popout.addEventListener('click', async () => {
   if (popoutOpening) return;
-  if (floatingCandle && !floatingCandle.floating.closed) {
-    const { floating } = floatingCandle;
-    clearPopout(floating);
-    floating.close();
+  if (floatingCandle && !floatingCandle.closed) {
+    const view = floatingCandle;
+    clearPopout(view);
+    view.close();
     return;
   }
   popoutOpening = true;
   setPopoutStatus();
   try {
-    floatingCandle = await openCandleWindow(candleArt, clearPopout);
+    floatingCandle = await openCandleWindow(candleArt, popoutScene, clearPopout);
     syncPopoutButton();
     renderClock();
     if (!floatingCandle.isPictureInPicture) setPopoutStatus('Opened a separate window. Floating above tabs requires Picture-in-Picture support.');
@@ -319,7 +316,7 @@ popout.addEventListener('click', async () => {
 byId('help-trigger').addEventListener('click', () => help.showModal());
 document.addEventListener('visibilitychange', update);
 window.addEventListener('pageshow', update);
-window.addEventListener('pagehide', () => floatingCandle?.floating.close());
+window.addEventListener('pagehide', () => floatingCandle?.close());
 
 createIcons({ icons: { CircleHelp, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play, RotateCcw, Shuffle, Timer, Volume2, VolumeX, X } });
 buildShelf();

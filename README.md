@@ -6,7 +6,7 @@ A virtual candle timer for studying, reading, writing, or anything that needs yo
 
 - **Timed** lets you choose a preset or enter a duration from 1 minute to 15 hours. The stage shows the countdown.
 - **Mystery time** picks a random whole-minute duration within the chosen candle's range and keeps the exact countdown hidden.
-- **Pop out** opens a candle-only window that stays in sync with the session. On desktop browsers that support [Document Picture-in-Picture](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API), the candle floats above other tabs and windows. Other browsers can open a regular popup.
+- **Pop out** uses [video Picture-in-Picture](https://developer.chrome.com/blog/watch-video-using-picture-in-picture) to float the candle above other tabs and windows. The candle stays in sync with the session. Browsers that can't open the video can use document Picture-in-Picture or a regular popup.
 - Pause, resume, reset, or turn on the optional completion chime. A running session keeps its deadline when you switch tabs or reload the page.
 
 | Candle | Mystery duration |
