@@ -2,6 +2,8 @@
 
 A virtual candle timer for studying, reading, writing, or anything that needs your attention. Click **Study** in the headline to name your activity, choose a candle, and light it.
 
+[Open Candle Goes Out](https://candle-goes-out.vercel.app)
+
 - **Timed** lets you choose a preset or enter a duration from 1 to 180 minutes. The stage shows the countdown.
 - **Mystery time** picks a random whole-minute duration within the chosen candle's range and keeps the exact countdown hidden.
 - **Pop out** opens a candle-only window that stays in sync with the session. On desktop browsers that support [Document Picture-in-Picture](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API), the candle floats above other tabs and windows. Other browsers can open a regular popup.
@@ -18,7 +20,7 @@ A virtual candle timer for studying, reading, writing, or anything that needs yo
 
 ## Run locally
 
-With Node.js 22 or 24 installed:
+Use Node.js 22.12 or newer in the 22.x release line, or Node.js 24.
 
 ```sh
 npm ci
