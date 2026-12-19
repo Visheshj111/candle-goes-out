@@ -6,8 +6,8 @@ import {
   createIcons, CircleHelp, EyeOff, Flame, Pause, Pencil, PictureInPicture2, Play,
   RotateCcw, Shuffle, Timer, Volume2, VolumeX, X,
 } from 'lucide';
-import { candles, candleImage, mysteryMinutes } from './candles.js';
-import { formatTime, light, minute, phase, remaining, togglePause } from './timer.js';
+import { candles, candleImage, formatMysteryRange, mysteryMinutes } from './candles.js';
+import { formatTime, isTimedDuration, light, minute, minutesPerHour, phase, remaining, togglePause } from './timer.js';
 import { openCandleWindow } from './popout.js';
 import { prepareChime, ringChime } from './chime.js';
 
@@ -18,7 +18,9 @@ const sessionForm = byId('session-form');
 const candleArt = byId('candle-art');
 const activity = byId('activity');
 const activityInput = byId('activity-input');
+const customHours = byId('custom-hours');
 const customMinutes = byId('custom-minutes');
+const customFields = [customHours, customMinutes];
 const customTrigger = byId('custom-trigger');
 const popout = byId('popout');
 const stageClock = byId('stage-clock');
@@ -53,7 +55,7 @@ const config = saved?.session ? saved : preferences;
 let action = typeof preferences?.action === 'string' ? preferences.action.trim().slice(0, 28) || 'Study' : 'Study';
 let candle = candles.find(({ id }) => id === config?.candleId) ?? candles[0];
 let mode = config?.mode === 'mystery' ? 'mystery' : 'timed';
-let minutes = Number.isInteger(config?.minutes) && config.minutes >= 1 && config.minutes <= 180 ? config.minutes : 25;
+let minutes = isTimedDuration(config?.minutes) ? config.minutes : 25;
 let custom = !presetButtons.some((button) => Number(button.dataset.minutes) === minutes);
 let chime = preferences?.chime === true;
 let session = saved?.session ?? null;
@@ -98,7 +100,7 @@ function buildShelf() {
         <span class="selection-dot" aria-hidden="true"></span>
         <span class="card-image"><img src="${candleImage(option.id)}" alt="" /></span>
         <span class="card-name">${option.name}</span>
-        <span class="card-time">${option.range.join('–')} min</span>
+        <span class="card-time">${formatMysteryRange(option.range)}</span>
       </span>`;
     candleOptions.append(label);
   }
@@ -121,8 +123,9 @@ function updateArt(art, wax) {
 function renderClock(now = Date.now()) {
   const left = session ? remaining(session, now) : minutes * minute;
   const spent = session ? session.total - left : 0;
-  const burn = mode === 'mystery' ? spent / (40 * minute) : spent / (session?.total ?? 1);
-  const wax = currentPhase === 'complete' ? 0.69 : 1 - Math.min(1, burn) * 0.27;
+  const burn = mode === 'mystery' ? spent / (candle.range[1] * minute) : spent / (session?.total ?? 1);
+  const usedWax = currentPhase === 'complete' ? 0.31 : Math.min(1, burn) * 0.27;
+  const wax = candle.container ? 1 : 1 - usedWax;
   const clock = mode === 'timed' ? formatTime(left) : '— : —';
   if (stageClock.textContent !== clock) stageClock.textContent = clock;
   updateArt(candleArt, wax);
@@ -136,6 +139,7 @@ function renderClock(now = Date.now()) {
 function render() {
   const active = currentPhase === 'running' || currentPhase === 'paused';
   const timed = mode === 'timed';
+  const showCustom = timed && custom;
   app.dataset.phase = currentPhase;
   byId('setup-fields').disabled = active;
   candleOptions.disabled = active;
@@ -143,10 +147,12 @@ function render() {
   for (const input of candleOptions.querySelectorAll('input')) input.checked = input.value === candle.id;
   for (const button of presetButtons) button.setAttribute('aria-pressed', String(!custom && Number(button.dataset.minutes) === minutes));
   byId('duration').hidden = !timed;
-  byId('custom-duration').hidden = !(timed && custom);
-  customMinutes.disabled = !(timed && custom);
-  customMinutes.required = timed && custom;
-  customTrigger.setAttribute('aria-expanded', String(timed && custom));
+  byId('custom-duration').hidden = !showCustom;
+  for (const field of customFields) {
+    field.disabled = !showCustom;
+    field.required = showCustom;
+  }
+  customTrigger.setAttribute('aria-expanded', String(showCustom));
   byId('mystery-note').hidden = timed;
   byId('reset').hidden = currentPhase === 'idle';
 
@@ -180,6 +186,24 @@ function reset() {
   currentPhase = 'idle';
   save();
   render();
+}
+
+function fillCustomDuration() {
+  customHours.value = Math.floor(minutes / minutesPerHour);
+  customMinutes.value = minutes % minutesPerHour;
+  customMinutes.setCustomValidity('');
+}
+
+function updateCustomDuration() {
+  customMinutes.setCustomValidity('');
+  if (customFields.some((field) => !field.validity.valid)) return;
+  const total = customHours.valueAsNumber * minutesPerHour + customMinutes.valueAsNumber;
+  if (!isTimedDuration(total)) {
+    customMinutes.setCustomValidity('Enter a duration from 1 minute to 15 hours.');
+    return;
+  }
+  minutes = total;
+  reset();
 }
 
 function syncSound() {
@@ -238,17 +262,13 @@ for (const button of presetButtons) {
 
 customTrigger.addEventListener('click', () => {
   custom = true;
-  customMinutes.value = minutes;
+  fillCustomDuration();
   reset();
-  customMinutes.focus();
-  customMinutes.select();
+  customHours.focus();
+  customHours.select();
 });
 
-customMinutes.addEventListener('input', () => {
-  if (!customMinutes.validity.valid) return;
-  minutes = customMinutes.valueAsNumber;
-  reset();
-});
+for (const field of customFields) field.addEventListener('input', updateCustomDuration);
 
 sessionForm.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -305,6 +325,6 @@ createIcons({ icons: { CircleHelp, EyeOff, Flame, Pause, Pencil, PictureInPictur
 buildShelf();
 selectActivity(false);
 syncSound();
-customMinutes.value = minutes;
+fillCustomDuration();
 render();
 setInterval(update, 200);

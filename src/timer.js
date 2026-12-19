@@ -1,4 +1,10 @@
 export const minute = 60_000;
+export const minutesPerHour = 60;
+export const maxSessionMinutes = 15 * minutesPerHour;
+
+export function isTimedDuration(minutes) {
+  return Number.isInteger(minutes) && minutes >= 1 && minutes <= maxSessionMinutes;
+}
 
 export function light(minutes, now = Date.now()) {
   const total = minutes * minute;
@@ -25,5 +31,10 @@ export function togglePause(session, now = Date.now()) {
 
 export function formatTime(milliseconds) {
   const seconds = Math.ceil(milliseconds / 1000);
-  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  const wholeMinutes = Math.floor(seconds / 60);
+  const hours = Math.floor(wholeMinutes / minutesPerHour);
+  const clock = [wholeMinutes % minutesPerHour, seconds % 60]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':');
+  return hours ? `${hours}:${clock}` : clock;
 }

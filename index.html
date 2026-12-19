@@ -46,10 +46,11 @@
                 <button class="chip" type="button" data-minutes="60" aria-pressed="false">60 min</button>
                 <button class="chip" type="button" id="custom-trigger" aria-expanded="false" aria-controls="custom-duration">Custom</button>
               </div>
-              <label class="custom-duration" id="custom-duration" hidden>
-                <input type="number" id="custom-minutes" min="1" max="180" step="1" inputmode="numeric" aria-label="Custom duration in minutes" disabled />
-                minutes <span>(1–180)</span>
-              </label>
+              <div class="custom-duration" id="custom-duration" role="group" aria-label="Custom duration" hidden>
+                <label><input type="number" id="custom-hours" min="0" max="15" step="1" inputmode="numeric" aria-label="Hours" disabled /> hr</label>
+                <label><input type="number" id="custom-minutes" min="0" max="59" step="1" inputmode="numeric" aria-label="Minutes" disabled /> min</label>
+                <span>15 hr max</span>
+              </div>
               <p class="mystery-note" id="mystery-note" hidden><i data-lucide="eye-off"></i> The candle decides when your session ends.</p>
             </fieldset>
             <div class="actions">
@@ -96,7 +97,7 @@
       <section class="shelf" aria-labelledby="shelf-title">
         <header class="shelf-heading">
           <h2 id="shelf-title">Choose your candle</h2>
-          <p>Each candle has its own mystery burn time.</p>
+          <p>Mystery burns range from 5 minutes to 15 hours.</p>
         </header>
         <fieldset class="candle-options" id="candle-options" aria-label="Candle type"></fieldset>
       </section>
