@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171310" />
+    <meta name="description" content="Pick a candle, light it, and focus until the flame goes out. A virtual candle timer with a mystery mode and a floating candle." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Candle Goes Out — A candlelit focus timer</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href="/" aria-label="Candle Goes Out home">
+          <span class="brand-icon"><i data-lucide="flame"></i></span>
+          Candle Goes Out
+        </a>
+        <button class="text-button help-trigger" id="help-trigger" type="button">
+          <i data-lucide="circle-help"></i> How it works
+        </button>
+      </div>
+    </header>
+
+    <main class="shell" id="app" data-phase="idle">
+      <div class="session-layout">
+        <section class="setup" aria-labelledby="headline">
+          <h1 id="headline">
+            <button class="activity" id="activity" type="button" title="Edit activity" aria-label="Edit activity: Study">
+              <span id="activity-label">Study</span><i data-lucide="pencil"></i>
+            </button><input id="activity-input" class="activity-input" type="text" maxlength="28" aria-label="Activity" autocomplete="off" hidden />
+            until the<br class="headline-break" /> candle goes out<span class="headline-dot">.</span>
+          </h1>
+          <p class="intro">Pick a candle, light it, and give one thing your full attention until the flame goes out.</p>
+
+          <form id="session-form" class="session-form">
+            <fieldset id="setup-fields">
+              <legend class="field-label">Session mode</legend>
+              <div class="mode" id="mode">
+                <label><input type="radio" name="mode" value="timed" checked /><i data-lucide="timer"></i> Timed</label>
+                <label><input type="radio" name="mode" value="mystery" /><i data-lucide="shuffle"></i> Mystery time</label>
+              </div>
+              <div class="duration" id="duration" role="group" aria-label="Session duration">
+                <button class="chip" type="button" data-minutes="15" aria-pressed="false">15 min</button>
+                <button class="chip" type="button" data-minutes="25" aria-pressed="true">25 min</button>
+                <button class="chip" type="button" data-minutes="45" aria-pressed="false">45 min</button>
+                <button class="chip" type="button" data-minutes="60" aria-pressed="false">60 min</button>
+                <button class="chip" type="button" id="custom-trigger" aria-expanded="false" aria-controls="custom-duration">Custom</button>
+              </div>
+              <label class="custom-duration" id="custom-duration" hidden>
+                <input type="number" id="custom-minutes" min="1" max="180" step="1" inputmode="numeric" aria-label="Custom duration in minutes" disabled />
+                minutes <span>(1–180)</span>
+              </label>
+              <p class="mystery-note" id="mystery-note" hidden><i data-lucide="eye-off"></i> The candle decides when your session ends.</p>
+            </fieldset>
+            <div class="actions">
+              <button class="primary" id="session-action" type="submit">
+                <span class="action-icon" data-action="light"><i data-lucide="flame"></i></span>
+                <span class="action-icon" data-action="pause" hidden><i data-lucide="pause"></i></span>
+                <span class="action-icon" data-action="resume" hidden><i data-lucide="play"></i></span>
+                <span id="session-action-label">Light candle</span>
+              </button>
+              <button class="outline-button" id="reset" type="button" aria-label="Reset session" title="Reset session" hidden><i data-lucide="rotate-ccw"></i></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="stage" id="stage" aria-label="Candle and session timer">
+          <header class="stage-header">
+            <div class="stage-status"><span class="status-dot" aria-hidden="true"></span><span id="status" role="status">Ready to light</span></div>
+            <button class="pop-button" id="popout" type="button" aria-pressed="false" aria-label="Pop out candle" title="Pop out candle">
+              <i data-lucide="picture-in-picture-2"></i><span id="popout-label">Pop out</span>
+            </button>
+          </header>
+          <div class="candle-art" id="candle-art" data-phase="idle" aria-hidden="true">
+            <div class="candle-glow"></div>
+            <div class="pedestal"></div>
+            <div class="candle" id="candle">
+              <div class="candle-shadow"></div>
+              <img id="candle-image" src="/candles/pillar.webp" width="360" height="460" alt="" fetchpriority="high" />
+              <div class="flame" aria-hidden="true"><div class="flame-core"></div></div>
+              <div class="smoke" aria-hidden="true"></div>
+            </div>
+          </div>
+          <footer class="stage-footer">
+            <div><div class="stage-candle-name" id="stage-candle-name">Classic Pillar</div><div class="stage-type" id="stage-type">Timed burn</div></div>
+            <div class="stage-clock" id="stage-clock" role="timer" aria-live="off">25:00</div>
+            <button class="sound-button" id="sound" type="button" aria-pressed="false" aria-label="Completion chime" title="Completion chime off">
+              <span id="sound-off"><i data-lucide="volume-x"></i></span>
+              <span id="sound-on" hidden><i data-lucide="volume-2"></i></span>
+            </button>
+          </footer>
+          <p id="popout-feedback" class="popout-feedback" role="status" hidden></p>
+        </section>
+      </div>
+
+      <section class="shelf" aria-labelledby="shelf-title">
+        <header class="shelf-heading">
+          <h2 id="shelf-title">Choose your candle</h2>
+          <p>Each candle has its own mystery burn time.</p>
+        </header>
+        <fieldset class="candle-options" id="candle-options" aria-label="Candle type"></fieldset>
+      </section>
+    </main>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="dialog-heading">
+        <h2 id="help-title">How it works</h2>
+        <form method="dialog"><button class="outline-button" type="submit" aria-label="Close help" autofocus><i data-lucide="x"></i></button></form>
+      </div>
+      <ul>
+        <li>Click <strong>Study</strong> in the headline to change your activity.</li>
+        <li>Choose a candle and a set time, or pick <strong>Mystery time</strong> and let the candle decide. The countdown stays hidden.</li>
+        <li>Click <strong>Light candle</strong> and focus until the flame goes out.</li>
+        <li>Use <strong>Pop out</strong> to keep the candle with you. In supported desktop browsers, it floats above other tabs. Other browsers can open it in a separate window.</li>
+      </ul>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
